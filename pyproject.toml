@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "transcript"
+version = "0.1.0"
+description = "Write the full raw transcript of a YouTube video (or local media file) as Markdown. No LLM, zero tokens."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "yt-dlp[default]>=2025.11.12",
+    "youtube-transcript-api>=1.2",
+    "faster-whisper>=1.1",
+]
+
+[project.optional-dependencies]
+cuda = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12>=9,<10"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+transcript = "transcript.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

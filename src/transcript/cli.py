@@ -127,7 +127,7 @@ def write_docs(docs: list[TranscriptDoc], opts: Options) -> list[Path]:
         doc = postprocess.apply(doc, opts.post)
         suffix = "" if i == 0 else f".{doc.language}"
         path = opts.out_dir / safe_filename(doc.meta.title, doc.meta.video_id, suffix)
-        path.write_text(render(doc, opts.timestamps), encoding="utf-8")
+        path.write_text(render(doc, opts.timestamps), encoding="utf-8", newline="\n")
         print(path.resolve(), flush=True)
         paths.append(path)
     return paths

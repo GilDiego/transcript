@@ -48,6 +48,10 @@ def test_unknown_original_prefers_first_manual():
     assert select_tracks([AUTO_EN, MAN_DE], None) == [MAN_DE]
 
 
+def test_unknown_original_with_many_manual_prefers_english():
+    assert select_tracks([MAN_DE, Track("ar", False), MAN_EN], None) == [MAN_EN]
+
+
 def test_unknown_original_falls_back_to_untranslated_auto():
     assert select_tracks([AUTO_FR_TR, AUTO_EN], None) == [AUTO_EN]
 

@@ -72,8 +72,8 @@ def select_tracks(
     """Pick the tracks to write.
 
     Always the original-language track first (manual preferred over auto). If the
-    original language is unknown, the first manual track, else the untranslated
-    auto track. Then, for each language in `requested`, its best track, so
+    original language is unknown, a manual track (English first), else the
+    untranslated auto track. Then, for each language in `requested`, its best track, so
     `--lang es` keeps both the original and the Spanish transcript. No duplicates.
     """
     chosen: list[Track] = []
@@ -82,7 +82,10 @@ def select_tracks(
     if first is not None and first.translated:
         first = None  # never call a machine translation "the original"
     if first is None:
-        manual = [t for t in tracks if not t.generated and not t.translated]
+        # Original language unknown (no ASR track, no metadata): typically a talk with
+        # many human translations, so English first, then the first listed track.
+        manual = sorted((t for t in tracks if not t.generated and not t.translated),
+                        key=lambda t: _base(t.lang) != "en")
         auto = [t for t in tracks if t.generated and not t.translated]
         first = (manual or auto or [None])[0]
     if first is not None:

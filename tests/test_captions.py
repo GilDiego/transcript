@@ -62,8 +62,8 @@ def test_no_tracks():
 
 
 def test_original_language_order():
-    assert original_language([MAN_DE], "es", "en") == "es"
-    assert original_language([MAN_DE], None, "en") == "en"
+    assert original_language([MAN_DE], "es", "en") == "en"  # ASR beats uploader metadata
+    assert original_language([MAN_DE], "es", None) == "es"
     assert original_language([MAN_DE], None, None) == "de"
     assert original_language([MAN_DE, MAN_EN], None, None) is None
 

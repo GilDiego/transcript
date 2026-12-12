@@ -53,11 +53,15 @@ def _best_for(tracks: list[Track], lang: str) -> Track | None:
 
 
 def original_language(tracks: list[Track], video_language: str | None, asr_language: str | None) -> str | None:
-    """Video's spoken language: yt-dlp's `language`, else the ASR track's, else the only manual track's."""
-    if video_language:
-        return video_language
+    """Video's spoken language: the ASR track's, else yt-dlp's `language`, else the only manual track's.
+
+    YouTube's speech recognition reflects what is actually spoken; the `language`
+    field is set by the uploader and is sometimes wrong (e.g. en-US on a Spanish video).
+    """
     if asr_language:
         return asr_language
+    if video_language:
+        return video_language
     manual = {t.lang for t in tracks if not t.generated and not t.translated}
     return next(iter(manual)) if len(manual) == 1 else None
 

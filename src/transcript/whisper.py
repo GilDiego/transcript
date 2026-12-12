@@ -18,6 +18,9 @@ from .models import Segment
 DEFAULT_MODEL = "large-v3-turbo"
 
 
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+
+
 def _add_nvidia_dll_dirs() -> None:
     if sys.platform != "win32":
         return

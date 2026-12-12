@@ -12,6 +12,7 @@ dependencies = [
     "yt-dlp[default]>=2025.11.12",
     "youtube-transcript-api>=1.2",
     "faster-whisper>=1.1",
+    "av<19",  # PyAV 19 dropped av.open(metadata_errors=), which faster-whisper 1.2.1 passes
 ]
 
 [project.optional-dependencies]

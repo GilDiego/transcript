@@ -15,7 +15,6 @@ It also takes playlist URLs (one file per video) and local audio/video files (Wh
 Needs Python 3.10+ and, for the GPU, an NVIDIA driver recent enough for CUDA 12 (≥ 525).
 
 ```powershell
-git clone <this repo> E:\Carpetas\Projects\transcript   # or just use the folder
 cd E:\Carpetas\Projects\transcript
 py -3 -m venv .venv
 .\.venv\Scripts\python -m pip install -e ".[cuda,dev]"
@@ -45,6 +44,7 @@ yt-dlp uses a JavaScript runtime (deno or node, if installed) for some YouTube r
 .\.venv\Scripts\transcript "https://www.youtube.com/watch?v=jNQXAC9IVRw"
 ```
 
+The examples below write `transcript` for short: put `.venv\Scripts` on your `PATH` or use the full path.
 Each written file's path is printed on stdout, one per line; progress goes to stderr.
 
 | Flag | Meaning |

@@ -156,8 +156,9 @@ def process_file(path: str, opts: Options) -> list[Path]:
     return write_docs([_whisper_doc(path, meta, opts)], opts)
 
 
-def playlist_video_ids(playlist_id: str) -> list[str]:
-    with _ydl(extract_flat="in_playlist", noplaylist=False) as ydl:
+def playlist_video_ids(playlist_id: str, limit: int | None = None) -> list[str]:
+    extra = {"playlistend": limit} if limit else {}
+    with _ydl(extract_flat="in_playlist", noplaylist=False, **extra) as ydl:
         info = ydl.extract_info(playlist_url(playlist_id), download=False)
     return [e["id"] for e in info.get("entries") or [] if e and e.get("id")]
 
@@ -178,6 +179,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="skip captions and always transcribe with Whisper")
     g.add_argument("--no-whisper", action="store_const", const="never", dest="whisper_mode",
                    help="fail instead of transcribing when there are no captions")
+    p.add_argument("--max-videos", type=int, metavar="N", help="only the first N videos of a playlist")
     p.add_argument("--model", default=DEFAULT_MODEL, help=f"faster-whisper model (default: {DEFAULT_MODEL})")
     p.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto", help="Whisper device (default: auto)")
     p.add_argument("--post", action="append", default=[], help=argparse.SUPPRESS)  # seam: see postprocess.py
@@ -209,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
             failures += 1
             continue
         if target.kind == "playlist":
-            ids = playlist_video_ids(target.value)
+            ids = playlist_video_ids(target.value, args.max_videos)
             log(f"playlist {target.value}: {len(ids)} videos")
             jobs = [("video", i) for i in ids]
         else:

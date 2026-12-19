@@ -5,10 +5,11 @@ No summary, no LLM, zero tokens:
 
 1. YouTube captions first (manual preferred over auto-generated, in the video's original language), via
    **yt-dlp**, with **youtube-transcript-api** as fallback ([why](docs/decision.md)).
-2. No captions? It downloads only the audio and transcribes it locally with **faster-whisper**
-   (`large-v3-turbo`) on the GPU, or on the CPU if CUDA is not available.
+2. No captions? With `--whisper` it downloads only the audio and transcribes it locally with **faster-whisper**
+   (`large-v3-turbo`) on the GPU, or on the CPU if CUDA is not available. Whisper is **off by default**
+   (its model is a ~1.6 GB download): without `--whisper`, a video with no captions exits with an error.
 
-It also takes playlist URLs (one file per video) and local audio/video files (Whisper).
+It also takes playlist URLs (one file per video) and, with `--whisper`, local audio/video files.
 
 ## Install (Windows)
 
@@ -33,7 +34,7 @@ You do **not** need to install the CUDA Toolkit or cuDNN system-wide:
   (CUDA 12 toolkit + cuDNN 9 for CUDA 12).
 - CTranslate2 4.5+ needs cuDNN 9; for cuDNN 8 / CUDA 11 you would need `ctranslate2==3.24.0`.
 
-The Whisper model (~1.6 GB) downloads once to `%USERPROFILE%\.cache\huggingface` on first use.
+The Whisper model (~1.6 GB) downloads once, the first time you use `--whisper`, to `%USERPROFILE%\.cache\huggingface`.
 
 No ffmpeg needed: the audio is downloaded as a single m4a/webm stream and decoded by PyAV.
 yt-dlp uses a JavaScript runtime (deno or node, if installed) for some YouTube requests.
@@ -53,7 +54,8 @@ Each written file's path is printed on stdout, one per line; progress goes to st
 | `-t, --timestamps` | start each paragraph with `[mm:ss](url&t=Ns)`, a link to that second |
 | `-l, --lang es` | also write that caption language (repeat or `es,fr`); the original is always written |
 | `--captions youtube-transcript-api` | try that library first (default `yt-dlp`) |
-| `--whisper` / `--no-whisper` | always transcribe locally / fail instead of transcribing |
+| `--whisper` | turn Whisper on: transcribe locally when there are no captions, and for local files (off by default) |
+| `--whisper-only` | skip captions and always transcribe locally |
 | `--model NAME` | faster-whisper model (default `large-v3-turbo`) |
 | `--device auto\|cuda\|cpu` | Whisper device (default `auto`) |
 | `--max-videos N` | only the first N videos of a playlist |

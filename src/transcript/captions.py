@@ -52,6 +52,22 @@ def _best_for(tracks: list[Track], lang: str) -> Track | None:
     return min(candidates, key=rank) if candidates else None
 
 
+def original_audio_language(info: dict) -> str | None:
+    """Language of the original audio track on auto-dubbed videos.
+
+    yt-dlp marks it with the highest `language_preference` ("original (default)" in
+    the format note), while its top-level `language` can name a dub (e.g. "ar").
+    None when the video has a single audio language or none is marked.
+    """
+    audio = [f for f in info.get("formats") or []
+             if f.get("language") and f.get("acodec") not in (None, "none")]
+    if len({f["language"] for f in audio}) < 2:
+        return None
+    best = max(audio, key=lambda f: f.get("language_preference") or -1)
+    others = [f.get("language_preference") or -1 for f in audio if f["language"] != best["language"]]
+    return best["language"] if (best.get("language_preference") or -1) > max(others) else None
+
+
 def original_language(tracks: list[Track], video_language: str | None, asr_language: str | None) -> str | None:
     """Video's spoken language: the ASR track's, else yt-dlp's `language`, else the only manual track's.
 
@@ -145,6 +161,18 @@ class YtDlpCaptions:
                 return f["url"]
         return None
 
+    @staticmethod
+    def _spoken_asr(asr_langs: list[str], video_language: str | None, manual_langs: list[str]) -> str | None:
+        """Among several untranslated ASR tracks, the one for the original audio:
+        matching the video's `language`, else the only manual track's, else the first."""
+        if len(asr_langs) <= 1:
+            return asr_langs[0] if asr_langs else None
+        for hint in ([video_language] if video_language else []) + (manual_langs if len(manual_langs) == 1 else []):
+            for lang in asr_langs:
+                if _matches(lang, hint):
+                    return lang
+        return asr_langs[0]
+
     def list_tracks(self, video_id: str, info: dict) -> tuple[list[Track], str | None]:
         tracks: list[Track] = []
         for lang, formats in (info.get("subtitles") or {}).items():
@@ -155,14 +183,17 @@ class YtDlpCaptions:
                 tracks.append(Track(lang, generated=False, ref=_YdlRef(url)))
 
         auto = info.get("automatic_captions") or {}
-        asr_lang = None
         # The untranslated ASR track is the one whose URL has no tlang=; yt-dlp may also
-        # expose it as "<lang>-orig".
+        # expose it as "<lang>-orig". Auto-dubbed videos have one per dubbed audio
+        # language, so several can appear, dubs first.
+        asr_langs: list[str] = []
         for lang, formats in auto.items():
             url = self._json3_url(formats)
-            if url and "tlang=" not in url:
-                asr_lang = lang.removesuffix("-orig")
-                break
+            base_lang = lang.removesuffix("-orig")
+            if url and "tlang=" not in url and base_lang not in asr_langs:
+                asr_langs.append(base_lang)
+        asr_lang = self._spoken_asr(asr_langs, original_audio_language(info) or info.get("language"),
+                                    [t.lang for t in tracks])
         for lang, formats in auto.items():
             url = self._json3_url(formats)
             if not url or lang.endswith("-orig"):

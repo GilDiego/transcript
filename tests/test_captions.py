@@ -1,5 +1,6 @@
 from transcript.captions import (
     YtDlpCaptions,
+    original_audio_language,
     original_language,
     parse_json3,
     select_tracks,
@@ -116,3 +117,46 @@ def test_ytdlp_tracks_from_info():
         ("en", True, False, None),
     ]
     assert tracks[0].ref.url.endswith("fmt=json3")
+
+
+def test_ytdlp_auto_dubbed_video_keeps_the_spoken_language():
+    # Videos with YouTube auto-dubbing list one untranslated ASR track per dubbed
+    # audio language, and the dubs can come first (rULRmRt6UT0 gave Arabic).
+    base = "https://www.youtube.com/api/timedtext?v=x"
+    info = {
+        "language": "ar",  # yt-dlp named a dub here; the original audio is marked below
+        "formats": [
+            {"acodec": "opus", "language": "ar", "language_preference": -1},
+            {"acodec": "opus", "language": "en-US", "language_preference": 10},
+            {"acodec": "none", "language": None},
+        ],
+        "subtitles": {"en": _fmt(base + "&lang=en")},
+        "automatic_captions": {
+            "ar-orig": _fmt(base + "&lang=ar&kind=asr&xtags=dub"),
+            "ar": _fmt(base + "&lang=ar&kind=asr&xtags=dub"),
+            "en-orig": _fmt(base + "&lang=en&kind=asr"),
+            "en": _fmt(base + "&lang=en&kind=asr"),
+            "es": _fmt(base + "&lang=en&kind=asr&tlang=es"),
+        },
+    }
+    tracks, asr = YtDlpCaptions(ydl=None).list_tracks("x", info)
+    assert asr == "en"
+    assert original_audio_language(info) == "en-US"
+    assert select_tracks(tracks, original_language(tracks, original_audio_language(info), asr))[0].lang == "en"
+
+
+def test_original_audio_language_none_for_single_audio():
+    assert original_audio_language({"formats": [{"acodec": "opus", "language": "es", "language_preference": 10}]}) is None
+    assert original_audio_language({}) is None
+
+
+def test_ytdlp_auto_dubbed_without_metadata_follows_the_manual_track():
+    base = "https://www.youtube.com/api/timedtext?v=x"
+    info = {
+        "subtitles": {"en": _fmt(base + "&lang=en")},
+        "automatic_captions": {
+            "ar-orig": _fmt(base + "&lang=ar&kind=asr"),
+            "en-orig": _fmt(base + "&lang=en&kind=asr"),
+        },
+    }
+    assert YtDlpCaptions(ydl=None).list_tracks("x", info)[1] == "en"

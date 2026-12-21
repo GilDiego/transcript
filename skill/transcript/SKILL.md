@@ -7,11 +7,14 @@ description: Save the full raw transcript of a YouTube video, playlist or local 
 
 Run the `transcript` CLI on what the user passed and report the file path. Do not read the transcript.
 
-1. Run, in PowerShell, with the user's URL or path and any flags they gave:
+1. Run, with the user's URL or path and any flags they gave (needs [uv](https://docs.astral.sh/uv/)):
 
-   ```powershell
-   & "E:\Carpetas\Projects\transcript\.venv\Scripts\transcript.exe" "<URL or file>"
    ```
+   uvx --from git+https://github.com/GilDiego/transcript transcript "<URL or file>"
+   ```
+
+   For `--whisper` or `--whisper-only`, use the extra instead:
+   `uvx --from "transcript[whisper] @ git+https://github.com/GilDiego/transcript" transcript "<URL or file>" --whisper`.
 
    Useful flags: `-t` timestamps as links, `--lang es` also write that caption language,
    `-o <folder>` output folder (default `.\transcripts`), `--whisper` transcribe locally when there are no captions (off by default), `--whisper-only` skip captions,

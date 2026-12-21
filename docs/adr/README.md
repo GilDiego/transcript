@@ -11,3 +11,4 @@ A decision that changes is never edited away: write a new ADR and mark the old o
 |---|---|---|
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
 | [0002](0002-whisper-off-by-default.md) | Whisper off by default; `--whisper` turns it on | Accepted |
+| [0003](0003-whisper-optional-extra.md) | faster-whisper only comes with the `[whisper]` extra | Accepted |

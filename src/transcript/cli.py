@@ -23,7 +23,7 @@ from .captions import (
 from .markdown import render, safe_filename
 from .models import TranscriptDoc, VideoMeta
 from .urls import parse_target, playlist_url, watch_url
-from .whisper import DEFAULT_MODEL, transcribe
+from .whisper import DEFAULT_MODEL, require_installed, transcribe
 
 PROVIDERS = ("yt-dlp", "youtube-transcript-api")
 
@@ -201,6 +201,12 @@ def main(argv: list[str] | None = None) -> int:
         device=args.device,
         post=args.post,
     )
+    if opts.whisper != "never":
+        try:
+            require_installed()
+        except RuntimeError as e:
+            log(f"error: {e}")
+            return 1
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")

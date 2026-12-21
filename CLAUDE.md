@@ -1,6 +1,6 @@
 # transcript
 
-CLI that writes raw YouTube / local media transcripts as Markdown (captions first; faster-whisper fallback only with `--whisper`). See README.md.
+CLI that writes raw YouTube / local media transcripts as Markdown (captions first; faster-whisper fallback only with `--whisper`, from the optional `[whisper]` extra). See README.md.
 
 ## Prove a change works
 

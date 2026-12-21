@@ -7,6 +7,7 @@ bin folders are put on the DLL search path here, so no system CUDA install is ne
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import sys
 import time
@@ -16,6 +17,18 @@ from pathlib import Path
 from .models import Segment
 
 DEFAULT_MODEL = "large-v3-turbo"
+
+INSTALL_HINT = (
+    "Whisper is not installed: install transcript with the [whisper] extra, e.g. "
+    "pip install -e \".[whisper]\" (\".[cuda]\" for the GPU on Windows) or "
+    "uvx --from \"transcript[whisper] @ git+https://github.com/GilDiego/transcript\" transcript ..."
+)
+
+
+def require_installed() -> None:
+    """Fail before any download when --whisper is asked for but faster-whisper is missing."""
+    if importlib.util.find_spec("faster_whisper") is None:
+        raise RuntimeError(INSTALL_HINT)
 
 
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")

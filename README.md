@@ -21,6 +21,10 @@ py -3 -m venv .venv
 .\.venv\Scripts\python -m pip install -e ".[cuda,dev]"
 ```
 
+Extras: none installs **captions only** (light: yt-dlp and youtube-transcript-api). `[whisper]` adds
+faster-whisper, the engine that runs the Whisper model, for `--whisper`; `[cuda]` is `[whisper]` plus the GPU
+libraries for Windows. Without `[whisper]`, `--whisper` exits with an error that says how to install it.
+
 ### CUDA / cuDNN for faster-whisper
 
 faster-whisper runs on CTranslate2, which on Windows needs **cuBLAS for CUDA 12** and **cuDNN 9** DLLs.

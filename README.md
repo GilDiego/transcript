@@ -11,12 +11,27 @@ No summary, no LLM, zero tokens:
 
 It also takes playlist URLs (one file per video) and, with `--whisper`, local audio/video files.
 
-## Install (Windows)
+## Quick start (no install)
+
+With [uv](https://docs.astral.sh/uv/) installed once, run it straight from GitHub: no clone, venv or PATH.
+
+```powershell
+uvx --from git+https://github.com/GilDiego/transcript transcript "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+```
+
+That is captions only. For `--whisper`, add the extra:
+
+```powershell
+uvx --from "transcript[whisper] @ git+https://github.com/GilDiego/transcript" transcript "<URL or file>" --whisper
+```
+
+## Install from source (Windows)
 
 Needs Python 3.10+ and, for the GPU, an NVIDIA driver recent enough for CUDA 12 (≥ 525).
 
 ```powershell
-cd E:\Carpetas\Projects\transcript
+git clone https://github.com/GilDiego/transcript
+cd transcript
 py -3 -m venv .venv
 .\.venv\Scripts\python -m pip install -e ".[cuda,dev]"
 ```
@@ -115,8 +130,9 @@ GPU memory: about 2.1 GB on top of the desktop. Model load and the first downloa
 
 ## Claude Code skill
 
-`skill/transcript/SKILL.md` runs the CLI and returns only the file path (it never reads the transcript
-into context unless asked). Copy the `skill/transcript` folder into your skills directory.
+`skill/transcript/SKILL.md` runs the CLI with `uvx` and returns only the file path (it never reads the
+transcript into context unless asked). Install [uv](https://docs.astral.sh/uv/), then copy the
+`skill/transcript` folder into your skills directory (`~/.claude/skills/`).
 
 ## Extending
 
@@ -137,3 +153,7 @@ src/transcript/
 tests/            pytest unit tests (no network)
 scripts/compare_providers.py   benchmark behind docs/decision.md
 ```
+
+## License
+
+[MIT](LICENSE)

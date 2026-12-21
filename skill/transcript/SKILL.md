@@ -14,7 +14,7 @@ Run the `transcript` CLI on what the user passed and report the file path. Do no
    ```
 
    Useful flags: `-t` timestamps as links, `--lang es` also write that caption language,
-   `-o <folder>` output folder (default `.\transcripts`), `--whisper` force local transcription,
+   `-o <folder>` output folder (default `.\transcripts`), `--whisper` transcribe locally when there are no captions (off by default), `--whisper-only` skip captions,
    `--max-videos N` for playlists. Whisper on a long video can take minutes: give the command a long timeout.
 2. stdout holds one absolute `.md` path per line; stderr holds progress and errors.
 3. Reply with the path(s) and, from stderr, the source (captions or Whisper). On a non-zero exit, quote the error line.

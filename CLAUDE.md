@@ -1,6 +1,6 @@
 # transcript
 
-CLI that writes raw YouTube / local media transcripts as Markdown (captions first, faster-whisper fallback). See README.md.
+CLI that writes raw YouTube / local media transcripts as Markdown (captions first; faster-whisper fallback only with `--whisper`). See README.md.
 
 ## Prove a change works
 
@@ -9,7 +9,7 @@ CLI that writes raw YouTube / local media transcripts as Markdown (captions firs
 ```
 
 Both must succeed: tests pass, and the run prints one `.md` path whose front matter says `source: "captions-manual"`.
-If you touched `whisper.py` or the no-captions path, also run `.\.venv\Scripts\transcript xzdoe7DRA14 -o $env:TEMP\transcript-check`
+If you touched `whisper.py` or the no-captions path, also run `.\.venv\Scripts\transcript xzdoe7DRA14 --whisper -o $env:TEMP\transcript-check`
 (2-min video without captions; expect `whisper: ... on cuda` on stderr and `source: "whisper"`).
 
 ## Rules

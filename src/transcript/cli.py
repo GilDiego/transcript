@@ -39,7 +39,7 @@ class Options:
     timestamps: bool = False
     langs: list[str] = field(default_factory=list)
     captions: str = "yt-dlp"
-    whisper: str = "auto"  # auto | force | never
+    whisper: str = "never"  # never (default) | auto (--whisper) | force (--whisper-only)
     model: str = DEFAULT_MODEL
     device: str = "auto"
     post: list[str] = field(default_factory=list)
@@ -142,7 +142,7 @@ def process_video(video_id: str, opts: Options) -> list[Path]:
         docs = [] if opts.whisper == "force" else caption_docs(info, meta, opts, ydl)
     if not docs:
         if opts.whisper == "never":
-            raise RuntimeError("no captions and --no-whisper was given")
+            raise RuntimeError("no captions; Whisper is off by default: run again with --whisper to transcribe the audio locally")
         if opts.langs:
             log("whisper writes the spoken language only; --lang ignored")
         log("transcribing audio locally with Whisper")
@@ -154,6 +154,8 @@ def process_video(video_id: str, opts: Options) -> list[Path]:
 def process_file(path: str, opts: Options) -> list[Path]:
     meta = VideoMeta(title=Path(path).stem)
     log(f"{path} (local file)")
+    if opts.whisper == "never":
+        raise RuntimeError("local files need Whisper, which is off by default: run again with --whisper")
     return write_docs([_whisper_doc(path, meta, opts)], opts)
 
 
@@ -176,10 +178,11 @@ def build_parser() -> argparse.ArgumentParser:
                    help="also write this caption language (repeat or comma-separate), e.g. --lang es")
     p.add_argument("--captions", choices=PROVIDERS, default="yt-dlp", help="caption library to try first (default: yt-dlp)")
     g = p.add_mutually_exclusive_group()
-    g.add_argument("--whisper", action="store_const", const="force", dest="whisper_mode",
+    g.add_argument("--whisper", action="store_const", const="auto", dest="whisper_mode",
+                   help="when there are no captions (or for local files), transcribe locally with Whisper; "
+                        "off by default because the model is a ~1.6 GB download")
+    g.add_argument("--whisper-only", action="store_const", const="force", dest="whisper_mode",
                    help="skip captions and always transcribe with Whisper")
-    g.add_argument("--no-whisper", action="store_const", const="never", dest="whisper_mode",
-                   help="fail instead of transcribing when there are no captions")
     p.add_argument("--max-videos", type=int, metavar="N", help="only the first N videos of a playlist")
     p.add_argument("--model", default=DEFAULT_MODEL, help=f"faster-whisper model (default: {DEFAULT_MODEL})")
     p.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto", help="Whisper device (default: auto)")
@@ -194,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
         timestamps=args.timestamps,
         langs=[l.strip() for item in args.lang for l in item.split(",") if l.strip()],
         captions=args.captions,
-        whisper=args.whisper_mode or "auto",
+        whisper=args.whisper_mode or "never",
         model=args.model,
         device=args.device,
         post=args.post,

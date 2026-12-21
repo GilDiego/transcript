@@ -1,0 +1,13 @@
+# Architecture decision records
+
+One file per decision, numbered in order; numbers are never reused. Format: Michael Nygard,
+[Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
+(2011), plus *Alternatives considered*. Read the matching ADR before changing what it covers.
+
+A decision that changes is never edited away: write a new ADR and mark the old one
+`Superseded by NNNN`.
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [0002](0002-whisper-off-by-default.md) | Whisper off by default; `--whisper` turns it on | Accepted |

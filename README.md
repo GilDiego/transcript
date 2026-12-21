@@ -11,19 +11,13 @@ No summary, no LLM, zero tokens:
 
 It also takes playlist URLs (one file per video) and, with `--whisper`, local audio/video files.
 
-## Quick start (no install)
+## Quick start: give it to your agent
 
-With [uv](https://docs.astral.sh/uv/) installed once, run it straight from GitHub: no clone, venv or PATH.
-
-```powershell
-uvx --from git+https://github.com/GilDiego/transcript transcript "https://www.youtube.com/watch?v=jNQXAC9IVRw"
-```
-
-That is captions only. For `--whisper`, add the extra:
-
-```powershell
-uvx --from "transcript[whisper] @ git+https://github.com/GilDiego/transcript" transcript "<URL or file>" --whisper
-```
+Point your coding agent (Claude Code, Codex…) at this repo and ask for a transcript. It follows
+[`skill/transcript/SKILL.md`](skill/transcript/SKILL.md), which runs the CLI with
+[uv](https://docs.astral.sh/uv/) straight from GitHub: no clone, venv or PATH. You only install uv once.
+For a permanent `/transcript` command, copy the `skill/transcript` folder into your skills directory
+(see [Claude Code skill](#claude-code-skill)).
 
 ## Install from source (Windows)
 

@@ -16,6 +16,7 @@ from . import postprocess
 from .captions import (
     TranscriptApiCaptions,
     YtDlpCaptions,
+    original_audio_language,
     original_language,
     select_tracks,
     source_label,
@@ -68,7 +69,7 @@ def meta_from_info(info: dict) -> VideoMeta:
         video_id=info["id"],
         upload_date=f"{d[:4]}-{d[4:6]}-{d[6:]}" if d and len(d) == 8 else d,
         duration=info.get("duration"),
-        language=info.get("language"),
+        language=original_audio_language(info) or info.get("language"),
     )
 
 

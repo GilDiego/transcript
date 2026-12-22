@@ -1,4 +1,7 @@
+from types import SimpleNamespace
+
 from transcript.captions import (
+    TranscriptApiCaptions,
     YtDlpCaptions,
     original_audio_language,
     original_language,
@@ -143,6 +146,42 @@ def test_ytdlp_auto_dubbed_video_keeps_the_spoken_language():
     assert asr == "en"
     assert original_audio_language(info) == "en-US"
     assert select_tracks(tracks, original_language(tracks, original_audio_language(info), asr))[0].lang == "en"
+
+
+def test_ytdlp_dubbed_video_with_spoken_track_only_as_orig():
+    # 4dgCIiKzS8Q: the English speech recognition exists only as "en-orig"; the
+    # plain "en" key is a translation of a dub, so the first dub (Bengali) won.
+    base = "https://www.youtube.com/api/timedtext?v=x"
+    info = {
+        "language": "bn",
+        "formats": [
+            {"acodec": "opus", "language": "bn", "language_preference": -1},
+            {"acodec": "opus", "language": "en-US", "language_preference": 10},
+        ],
+        "automatic_captions": {
+            "bn-orig": _fmt(base + "&lang=bn&kind=asr"),
+            "bn": _fmt(base + "&lang=bn&kind=asr"),
+            "en-orig": _fmt(base + "&lang=en&kind=asr"),
+            "en": _fmt(base + "&lang=bn&kind=asr&tlang=en"),
+        },
+    }
+    tracks, asr = YtDlpCaptions(ydl=None).list_tracks("x", info)
+    chosen = select_tracks(tracks, original_language(tracks, original_audio_language(info), asr))[0]
+    assert (asr, chosen.lang, chosen.translated) == ("en", "en", False)
+    assert [t.lang for t in tracks] == ["bn", "en"]
+
+
+def test_transcript_api_dubbed_video_keeps_the_spoken_language():
+    listed = [SimpleNamespace(language_code=code, is_generated=True, is_translatable=False) for code in ("bn", "en")]
+    provider = TranscriptApiCaptions.__new__(TranscriptApiCaptions)  # skip the real client
+    provider.api = SimpleNamespace(list=lambda video_id: listed)
+    info = {
+        "formats": [
+            {"acodec": "opus", "language": "bn", "language_preference": -1},
+            {"acodec": "opus", "language": "en-US", "language_preference": 10},
+        ]
+    }
+    assert provider.list_tracks("x", info)[1] == "en"
 
 
 def test_original_audio_language_none_for_single_audio():

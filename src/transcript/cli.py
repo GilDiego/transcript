@@ -16,6 +16,7 @@ from . import postprocess
 from .captions import (
     TranscriptApiCaptions,
     YtDlpCaptions,
+    has_original,
     original_audio_language,
     original_language,
     select_tracks,
@@ -87,7 +88,13 @@ def caption_docs(info: dict, meta: VideoMeta, opts: Options, ydl) -> list[Transc
             if not tracks:
                 log(f"{name}: no captions")
                 continue
-            lang0 = original_language(tracks, meta.language, asr_lang)
+            # On auto-dubbed videos YouTube marks the original audio: that wins, and
+            # captions of a dub are never an acceptable substitute.
+            marked = original_audio_language(info)
+            if marked and not has_original(tracks, marked):
+                log(f"{name}: no captions in the original language ({marked})")
+                continue
+            lang0 = marked or original_language(tracks, meta.language, asr_lang)
             docs = []
             for track in select_tracks(tracks, lang0, opts.langs):
                 extra = {"video_id": meta.video_id, "captions_provider": name}

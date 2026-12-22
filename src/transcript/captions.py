@@ -80,6 +80,11 @@ def _spoken_asr(asr_langs: list[str], video_language: str | None, manual_langs: 
     return asr_langs[0]
 
 
+def has_original(tracks: list[Track], lang: str) -> bool:
+    """True when some track is real (not a machine translation) captions in `lang`."""
+    return any(not t.translated and _matches(t.lang, lang) for t in tracks)
+
+
 def original_language(tracks: list[Track], video_language: str | None, asr_language: str | None) -> str | None:
     """Video's spoken language: the ASR track's, else yt-dlp's `language`, else the only manual track's.
 

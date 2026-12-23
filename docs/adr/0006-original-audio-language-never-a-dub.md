@@ -12,8 +12,7 @@ YouTube auto-dubs videos into many languages. On `4dgCIiKzS8Q` (English original
 wrote Bengali: the English speech recognition existed only as `en-orig`, which the yt-dlp
 provider skipped, and the fallback provider took the first auto track, a dub.
 
-The user: «no quiero que siempre se saque el inglés de un video [...] Que se baje el idioma
-original del video».
+A transcript should have the words that were really said, whatever their language.
 
 ## Decision
 
@@ -24,7 +23,7 @@ the previous rules, and `--lang` still adds other languages.
 
 ## Alternatives considered
 
-- **Prefer English on dubbed videos** · rejected by the user: the original can be any language.
+- **Prefer English on dubbed videos** · dropped: the original can be any language.
 - **Fall back to a dub when the original has no captions** · it would pass a machine dub off
   as the video.
 
@@ -32,5 +31,3 @@ the previous rules, and `--lang` still adds other languages.
 
 A dubbed video without captions in its original language now fails unless `--whisper` is on.
 Do not reintroduce a fallback to another language without a new ADR.
-
-Source: Claude Code thread, 2026-12-22.

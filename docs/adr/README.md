@@ -7,6 +7,8 @@ One file per decision, numbered in order; numbers are never reused. Format: Mich
 A decision that changes is never edited away: write a new ADR and mark the old one
 `Superseded by NNNN`.
 
+Every ADR here is written as public documentation: the project's reasons, without quotes or conversations.
+
 | ADR | Decision | Status |
 |---|---|---|
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |

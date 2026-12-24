@@ -47,8 +47,11 @@ def parse_target(arg: str) -> Target:
     if not arg:
         raise ValueError("empty input")
 
-    parsed = urlparse(arg if "://" in arg else f"https://{arg}")
-    host = (parsed.hostname or "").lower()
+    try:
+        parsed = urlparse(arg if "://" in arg else f"https://{arg}")
+        host = (parsed.hostname or "").lower()
+    except ValueError:  # "[...]" in a file name reads as a broken IPv6 host
+        host = ""
 
     if host == "youtu.be":
         vid = parsed.path.lstrip("/").split("/")[0]

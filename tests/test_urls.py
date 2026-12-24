@@ -34,11 +34,14 @@ def test_playlist_url():
     assert (t.kind, t.value) == ("playlist", "PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf")
 
 
-def test_local_file(tmp_path):
-    f = tmp_path / "talk.mp3"
+@pytest.mark.parametrize("name", ["talk.mp3", "Talk [dQw4w9WgXcQ].mp4", "[2026] talk.mp3"])
+def test_local_file(tmp_path, monkeypatch, name):
+    monkeypatch.chdir(tmp_path)
+    f = tmp_path / name
     f.write_bytes(b"\0")
-    t = parse_target(str(f))
-    assert t.kind == "file" and t.value == str(f.resolve())
+    for arg in (name, str(f)):
+        t = parse_target(arg)
+        assert t.kind == "file" and t.value == str(f.resolve())
 
 
 @pytest.mark.parametrize(

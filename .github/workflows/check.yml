@@ -1,0 +1,31 @@
+# Runs `python scripts/check.py` on every pull request and on every push to develop or main.
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest Python the package supports, and Windows, where it is mostly used.
+        include:
+          - os: ubuntu-latest
+            python: "3.10"
+          - os: windows-latest
+            python: "3.14"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      # No [whisper] extra: the tests need no engine and no model.
+      - run: python -m pip install -e ".[dev]"
+      - run: python scripts/check.py

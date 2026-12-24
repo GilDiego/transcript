@@ -145,6 +145,7 @@ src/transcript/
   markdown.py     paragraphs, front matter, file names
   postprocess.py  seam for future passes
 tests/            pytest unit tests (no network)
+scripts/check.py  lint, format check and tests; CI runs it on every PR
 scripts/compare_providers.py   benchmark behind docs/decision.md
 ```
 

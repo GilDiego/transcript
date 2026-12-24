@@ -1,4 +1,4 @@
-"""Prove a change works: lint, format check and tests. Any warning fails.
+"""Prove a change works: lint, format check and tests. Lint findings and test warnings fail.
 
     python scripts/check.py
 
@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
 STEPS = (
     ("ruff", "check", "."),
     ("ruff", "format", "--check", "."),
@@ -21,7 +23,7 @@ STEPS = (
 def main() -> int:
     for step in STEPS:
         print(f"$ {' '.join(step)}", flush=True)
-        code = subprocess.run([sys.executable, "-m", *step]).returncode
+        code = subprocess.run([sys.executable, "-m", *step], cwd=ROOT).returncode
         if code:
             return code
     return 0

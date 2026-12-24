@@ -137,7 +137,7 @@ def source_label(track: Track) -> str:
 
 
 def clean_text(text: str) -> str:
-    return " ".join(html.unescape(text).replace("​", "").split())
+    return " ".join(html.unescape(text).replace("\u200b", "").split())
 
 
 def parse_json3(data: dict) -> list[Segment]:

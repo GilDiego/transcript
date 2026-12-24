@@ -17,3 +17,4 @@ Every ADR here is written as public documentation: the project's reasons, withou
 | [0004](0004-share-with-uvx-from-a-public-repo.md) | Share the CLI with `uvx` from a public repo; the README points to the skill | Accepted (not built yet) |
 | [0005](0005-mit-license.md) | MIT license for the public repo | Accepted |
 | [0006](0006-original-audio-language-never-a-dub.md) | Write the original audio language, never a dub | Accepted |
+| [0007](0007-whisper-files-have-their-own-name.md) | Whisper transcripts are saved as `.whisper.md` | Accepted |

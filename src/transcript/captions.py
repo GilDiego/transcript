@@ -59,8 +59,7 @@ def original_audio_language(info: dict) -> str | None:
     the format note), while its top-level `language` can name a dub (e.g. "ar").
     None when the video has a single audio language or none is marked.
     """
-    audio = [f for f in info.get("formats") or []
-             if f.get("language") and f.get("acodec") not in (None, "none")]
+    audio = [f for f in info.get("formats") or [] if f.get("language") and f.get("acodec") not in (None, "none")]
     if len({f["language"] for f in audio}) < 2:
         return None
     best = max(audio, key=lambda f: f.get("language_preference") or -1)
@@ -99,9 +98,7 @@ def original_language(tracks: list[Track], video_language: str | None, asr_langu
     return next(iter(manual)) if len(manual) == 1 else None
 
 
-def select_tracks(
-    tracks: list[Track], original_lang: str | None, requested: list[str] | None = None
-) -> list[Track]:
+def select_tracks(tracks: list[Track], original_lang: str | None, requested: list[str] | None = None) -> list[Track]:
     """Pick the tracks to write.
 
     Always the original-language track first (manual preferred over auto). If the
@@ -117,8 +114,9 @@ def select_tracks(
     if first is None:
         # Original language unknown (no ASR track, no metadata): typically a talk with
         # many human translations, so English first, then the first listed track.
-        manual = sorted((t for t in tracks if not t.generated and not t.translated),
-                        key=lambda t: _base(t.lang) != "en")
+        manual = sorted(
+            (t for t in tracks if not t.generated and not t.translated), key=lambda t: _base(t.lang) != "en"
+        )
         auto = [t for t in tracks if t.generated and not t.translated]
         first = (manual or auto or [None])[0]
     if first is not None:
@@ -197,8 +195,9 @@ class YtDlpCaptions:
             url = self._json3_url(formats)
             if url and "tlang=" not in url:
                 spoken.setdefault(lang.removesuffix("-orig"), url)
-        asr_lang = _spoken_asr(list(spoken), original_audio_language(info) or info.get("language"),
-                               [t.lang for t in tracks])
+        asr_lang = _spoken_asr(
+            list(spoken), original_audio_language(info) or info.get("language"), [t.lang for t in tracks]
+        )
         added: set[str] = set()
         for lang, formats in auto.items():
             base_lang = lang.removesuffix("-orig")
@@ -237,8 +236,11 @@ class TranscriptApiCaptions:
             return [], None
         tracks = [Track(t.language_code, generated=t.is_generated, ref=(t, None)) for t in listing]
         generated = {t.language_code: t for t in listing if t.is_generated}
-        asr_lang = _spoken_asr(list(generated), original_audio_language(info) or info.get("language"),
-                               [t.language_code for t in listing if not t.is_generated])
+        asr_lang = _spoken_asr(
+            list(generated),
+            original_audio_language(info) or info.get("language"),
+            [t.language_code for t in listing if not t.is_generated],
+        )
         asr = generated.get(asr_lang)
         # Machine translations of the ASR track, like yt-dlp's translated auto captions.
         if asr is not None and asr.is_translatable:
@@ -246,8 +248,9 @@ class TranscriptApiCaptions:
             for tl in asr.translation_languages:
                 code = tl.language_code if hasattr(tl, "language_code") else tl["language_code"]
                 if code not in have:
-                    tracks.append(Track(code, generated=True, translated=True,
-                                        translated_from=asr_lang, ref=(asr, code)))
+                    tracks.append(
+                        Track(code, generated=True, translated=True, translated_from=asr_lang, ref=(asr, code))
+                    )
         return tracks, asr_lang
 
     def fetch(self, track: Track) -> list[Segment]:
@@ -255,8 +258,4 @@ class TranscriptApiCaptions:
         if target:
             transcript = transcript.translate(target)
         fetched = transcript.fetch()
-        return [
-            Segment(s.start, s.duration, clean_text(s.text))
-            for s in fetched.snippets
-            if clean_text(s.text)
-        ]
+        return [Segment(s.start, s.duration, clean_text(s.text)) for s in fetched.snippets if clean_text(s.text)]

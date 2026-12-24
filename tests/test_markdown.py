@@ -7,8 +7,12 @@ def segs(*items):
 
 
 def doc(segments, video_id="abcdefghijk", **meta):
-    m = VideoMeta(title=meta.pop("title", "A title"), video_id=video_id,
-                  url=f"https://www.youtube.com/watch?v={video_id}" if video_id else None, **meta)
+    m = VideoMeta(
+        title=meta.pop("title", "A title"),
+        video_id=video_id,
+        url=f"https://www.youtube.com/watch?v={video_id}" if video_id else None,
+        **meta,
+    )
     return TranscriptDoc(m, segments, "en", "captions-manual", {"video_id": video_id} if video_id else {})
 
 
@@ -42,8 +46,9 @@ def test_unpunctuated_text_is_hard_capped():
 
 
 def test_render_front_matter_and_body():
-    md = render(doc(segs((0, 1, "Hello."), (1, 1, "World.")), channel='Chan "Q"',
-                    upload_date="2020-01-02", duration=125))
+    md = render(
+        doc(segs((0, 1, "Hello."), (1, 1, "World.")), channel='Chan "Q"', upload_date="2020-01-02", duration=125)
+    )
     lines = md.splitlines()
     assert lines[0] == "---"
     assert 'title: "A title"' in lines

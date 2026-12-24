@@ -42,7 +42,9 @@ def main(ids):
                     dt, track, n, segs = run(p, vid, info)
                     texts[p.name] = " ".join(s.text for s in segs).split()
                     extra = f" (+{meta_dt:.2f} metadata)" if p.name == "yt-dlp" else ""
-                    print(f"| {vid} | {p.name} | {dt:.2f}{extra} | {n} | {track} | {len(segs)} | {sum(len(s.text) for s in segs)} |")
+                    print(
+                        f"| {vid} | {p.name} | {dt:.2f}{extra} | {n} | {track} | {len(segs)} | {sum(len(s.text) for s in segs)} |"
+                    )
                 except Exception as e:
                     print(f"| {vid} | {p.name} | ERROR {type(e).__name__}: {e} | | | | |")
             if len(texts) == 2:

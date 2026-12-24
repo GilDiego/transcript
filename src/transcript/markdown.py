@@ -50,11 +50,7 @@ def to_paragraphs(
         if buf:
             ends_sentence = buf[-1].endswith(_SENTENCE_END)
             gap = prev_end is not None and seg.start - prev_end > gap_seconds
-            if (
-                (length >= target_chars and ends_sentence)
-                or (gap and length >= min_chars)
-                or length >= max_chars
-            ):
+            if (length >= target_chars and ends_sentence) or (gap and length >= min_chars) or length >= max_chars:
                 flush()
         if not buf:
             start = seg.start

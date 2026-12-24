@@ -185,7 +185,9 @@ def test_transcript_api_dubbed_video_keeps_the_spoken_language():
 
 
 def test_original_audio_language_none_for_single_audio():
-    assert original_audio_language({"formats": [{"acodec": "opus", "language": "es", "language_preference": 10}]}) is None
+    assert (
+        original_audio_language({"formats": [{"acodec": "opus", "language": "es", "language_preference": 10}]}) is None
+    )
     assert original_audio_language({}) is None
 
 

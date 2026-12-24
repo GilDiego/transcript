@@ -43,8 +43,13 @@ def test_local_file(tmp_path):
 
 @pytest.mark.parametrize(
     "arg",
-    ["", "https://example.com/watch?v=dQw4w9WgXcQ", "https://www.youtube.com/@somechannel",
-     "https://youtu.be/short", "not a file.mp3"],
+    [
+        "",
+        "https://example.com/watch?v=dQw4w9WgXcQ",
+        "https://www.youtube.com/@somechannel",
+        "https://youtu.be/short",
+        "not a file.mp3",
+    ],
 )
 def test_rejects(arg):
     with pytest.raises(ValueError):

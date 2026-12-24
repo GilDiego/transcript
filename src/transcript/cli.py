@@ -251,7 +251,12 @@ def main(argv: list[str] | None = None) -> int:
             failures += 1
             continue
         if target.kind == "playlist":
-            ids = playlist_video_ids(target.value, args.max_videos)
+            try:
+                ids = playlist_video_ids(target.value, args.max_videos)
+            except Exception as e:  # private, deleted or offline: go on with the other inputs
+                log(f"error on {target.value}: {type(e).__name__}: {e}")
+                failures += 1
+                continue
             log(f"playlist {target.value}: {len(ids)} videos")
             jobs = [("video", i) for i in ids]
         else:

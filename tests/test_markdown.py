@@ -1,3 +1,5 @@
+import pytest
+
 from transcript.markdown import format_clock, render, safe_filename, to_paragraphs
 from transcript.models import Segment, TranscriptDoc, VideoMeta
 
@@ -81,3 +83,17 @@ def test_safe_filename():
     assert safe_filename('What? A/B: "test"', "abcdefghijk") == "What_ A_B_ _test_ [abcdefghijk].md"
     assert safe_filename("Talk", "abcdefghijk", ".es") == "Talk [abcdefghijk].es.md"
     assert safe_filename("...", None) == "transcript.md"
+
+
+@pytest.mark.parametrize(
+    ("text", "written"),
+    [
+        ("2015. That was the first.", "2015\\. That was the first."),
+        ("- and so on", "\\- and so on"),
+        ("# one", "\\# one"),
+        ("2015 was - fine.", "2015 was - fine."),
+        ("3- 4 people", "3- 4 people"),
+    ],
+)
+def test_a_paragraph_never_turns_into_a_list_or_heading(text, written):
+    assert render(doc(segs((0, 1, text)))).splitlines()[-1] == written

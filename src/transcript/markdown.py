@@ -95,9 +95,15 @@ def front_matter(doc: TranscriptDoc) -> str:
     return "\n".join(lines)
 
 
+def _escape(match: re.Match[str]) -> str:
+    start = match[1]
+    return f"{start}\\" if start.isdigit() else f"\\{start}"
+
+
 def _escape_md(text: str) -> str:
     # Keep the text raw; only stop a line from turning into a heading/list/quote.
-    return re.sub(r"^([#>*+-]|\d+\.)(\s)", r"\\\1\2", text)
+    # The backslash goes before the punctuation: before a digit it would be shown.
+    return re.sub(r"^([#>*+-](?=\s)|\d+(?=\.\s))", _escape, text)
 
 
 def render(doc: TranscriptDoc, timestamps: bool = False) -> str:

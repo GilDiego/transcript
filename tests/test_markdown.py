@@ -95,5 +95,5 @@ def test_safe_filename():
         ("3- 4 people", "3- 4 people"),
     ],
 )
-def test_a_paragraph_never_turns_into_a_list_or_heading(text, written):
+def test_paragraph_start_escaping(text, written):
     assert render(doc(segs((0, 1, text)))).splitlines()[-1] == written

@@ -106,10 +106,9 @@ def render(doc: TranscriptDoc, timestamps: bool = False) -> str:
         text = _escape_md(p.text)
         if timestamps:
             clock = format_clock(p.start)
+            stamp = f"[{clock}]"
             if doc.meta.video_id:
-                stamp = f"[{clock}]({watch_url(doc.meta.video_id, int(p.start))})"
-            else:
-                stamp = f"[{clock}]"
+                stamp += f"({watch_url(doc.meta.video_id, int(p.start))})"
             text = f"{stamp} {text}"
         out += [text, ""]
     return "\n".join(out).rstrip() + "\n"

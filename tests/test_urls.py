@@ -52,6 +52,7 @@ def test_local_file(tmp_path, monkeypatch, name):
         "https://www.youtube.com/@somechannel",
         "https://youtu.be/short",
         "not a file.mp3",
+        "~no-such-user-here/a.mp3",
     ],
 )
 def test_rejects(arg):

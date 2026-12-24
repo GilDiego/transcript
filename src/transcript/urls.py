@@ -70,7 +70,10 @@ def parse_target(arg: str) -> Target:
             return Target("playlist", qs["list"][0])
         raise ValueError(f"unsupported YouTube URL: {arg!r}")
 
-    path = Path(arg).expanduser()
+    try:
+        path = Path(arg).expanduser()
+    except RuntimeError:  # "~name" of a user that does not exist
+        path = Path(arg)
     if path.is_file():
         return Target("file", str(path.resolve()))
 

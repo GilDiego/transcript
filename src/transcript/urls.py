@@ -47,8 +47,11 @@ def parse_target(arg: str) -> Target:
     if not arg:
         raise ValueError("empty input")
 
-    parsed = urlparse(arg if "://" in arg else f"https://{arg}")
-    host = (parsed.hostname or "").lower()
+    try:
+        parsed = urlparse(arg if "://" in arg else f"https://{arg}")
+        host = (parsed.hostname or "").lower()
+    except ValueError:  # "[...]" in a file name reads as a broken IPv6 host
+        host = ""
 
     if host == "youtu.be":
         vid = parsed.path.lstrip("/").split("/")[0]
@@ -67,7 +70,10 @@ def parse_target(arg: str) -> Target:
             return Target("playlist", qs["list"][0])
         raise ValueError(f"unsupported YouTube URL: {arg!r}")
 
-    path = Path(arg).expanduser()
+    try:
+        path = Path(arg).expanduser()
+    except RuntimeError:  # "~name" of a user that does not exist
+        path = Path(arg)
     if path.is_file():
         return Target("file", str(path.resolve()))
 

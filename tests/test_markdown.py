@@ -1,3 +1,5 @@
+import pytest
+
 from transcript.markdown import format_clock, render, safe_filename, to_paragraphs
 from transcript.models import Segment, TranscriptDoc, VideoMeta
 
@@ -7,8 +9,12 @@ def segs(*items):
 
 
 def doc(segments, video_id="abcdefghijk", **meta):
-    m = VideoMeta(title=meta.pop("title", "A title"), video_id=video_id,
-                  url=f"https://www.youtube.com/watch?v={video_id}" if video_id else None, **meta)
+    m = VideoMeta(
+        title=meta.pop("title", "A title"),
+        video_id=video_id,
+        url=f"https://www.youtube.com/watch?v={video_id}" if video_id else None,
+        **meta,
+    )
     return TranscriptDoc(m, segments, "en", "captions-manual", {"video_id": video_id} if video_id else {})
 
 
@@ -42,8 +48,9 @@ def test_unpunctuated_text_is_hard_capped():
 
 
 def test_render_front_matter_and_body():
-    md = render(doc(segs((0, 1, "Hello."), (1, 1, "World.")), channel='Chan "Q"',
-                    upload_date="2020-01-02", duration=125))
+    md = render(
+        doc(segs((0, 1, "Hello."), (1, 1, "World.")), channel='Chan "Q"', upload_date="2020-01-02", duration=125)
+    )
     lines = md.splitlines()
     assert lines[0] == "---"
     assert 'title: "A title"' in lines
@@ -76,3 +83,17 @@ def test_safe_filename():
     assert safe_filename('What? A/B: "test"', "abcdefghijk") == "What_ A_B_ _test_ [abcdefghijk].md"
     assert safe_filename("Talk", "abcdefghijk", ".es") == "Talk [abcdefghijk].es.md"
     assert safe_filename("...", None) == "transcript.md"
+
+
+@pytest.mark.parametrize(
+    ("text", "written"),
+    [
+        ("2015. That was the first.", "2015\\. That was the first."),
+        ("- and so on", "\\- and so on"),
+        ("# one", "\\# one"),
+        ("2015 was - fine.", "2015 was - fine."),
+        ("3- 4 people", "3- 4 people"),
+    ],
+)
+def test_paragraph_start_escaping(text, written):
+    assert render(doc(segs((0, 1, text)))).splitlines()[-1] == written

@@ -50,11 +50,7 @@ def to_paragraphs(
         if buf:
             ends_sentence = buf[-1].endswith(_SENTENCE_END)
             gap = prev_end is not None and seg.start - prev_end > gap_seconds
-            if (
-                (length >= target_chars and ends_sentence)
-                or (gap and length >= min_chars)
-                or length >= max_chars
-            ):
+            if (length >= target_chars and ends_sentence) or (gap and length >= min_chars) or length >= max_chars:
                 flush()
         if not buf:
             start = seg.start
@@ -99,9 +95,15 @@ def front_matter(doc: TranscriptDoc) -> str:
     return "\n".join(lines)
 
 
+def _escape(match: re.Match[str]) -> str:
+    start = match[1]
+    return f"{start}\\" if start.isdigit() else f"\\{start}"
+
+
 def _escape_md(text: str) -> str:
     # Keep the text raw; only stop a line from turning into a heading/list/quote.
-    return re.sub(r"^([#>*+-]|\d+\.)(\s)", r"\\\1\2", text)
+    # The backslash goes before the punctuation: before a digit it would be shown.
+    return re.sub(r"^([#>*+-](?=\s)|\d+(?=\.\s))", _escape, text)
 
 
 def render(doc: TranscriptDoc, timestamps: bool = False) -> str:
@@ -110,10 +112,9 @@ def render(doc: TranscriptDoc, timestamps: bool = False) -> str:
         text = _escape_md(p.text)
         if timestamps:
             clock = format_clock(p.start)
+            stamp = f"[{clock}]"
             if doc.meta.video_id:
-                stamp = f"[{clock}]({watch_url(doc.meta.video_id, int(p.start))})"
-            else:
-                stamp = f"[{clock}]"
+                stamp += f"({watch_url(doc.meta.video_id, int(p.start))})"
             text = f"{stamp} {text}"
         out += [text, ""]
     return "\n".join(out).rstrip() + "\n"

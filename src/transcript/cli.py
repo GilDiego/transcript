@@ -134,6 +134,8 @@ def write_docs(docs: list[TranscriptDoc], opts: Options) -> list[Path]:
     for i, doc in enumerate(docs):
         doc = postprocess.apply(doc, opts.post)
         suffix = "" if i == 0 else f".{doc.language}"
+        if doc.source == "whisper":  # never replace the captions file of the same video
+            suffix = ".whisper"
         path = opts.out_dir / safe_filename(doc.meta.title, doc.meta.video_id, suffix)
         path.write_text(render(doc, opts.timestamps), encoding="utf-8", newline="\n")
         print(path.resolve(), flush=True)

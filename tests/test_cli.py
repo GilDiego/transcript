@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from transcript import cli
-from transcript.models import Segment, Track, VideoMeta
+from transcript.models import Segment, Track, TranscriptDoc, VideoMeta
 
 # Spanish video with YouTube auto-dubs: the original audio is the preferred one.
 INFO = {
@@ -49,3 +49,18 @@ def test_a_playlist_that_cannot_be_read_does_not_stop_the_other_inputs(monkeypat
     assert cli.main(["https://www.youtube.com/playlist?list=PLx", "dQw4w9WgXcQ"]) == 1
     assert done == ["dQw4w9WgXcQ"]
     assert "error on PLx: OSError: private playlist" in capsys.readouterr().err
+
+
+def test_whisper_never_overwrites_the_captions_of_the_same_video(tmp_path, capsys):
+    meta = VideoMeta("Talk", video_id="dQw4w9WgXcQ")
+    opts = cli.Options(out_dir=tmp_path)
+
+    def write(source):
+        return cli.write_docs([TranscriptDoc(meta, [Segment(0, 1, source)], "en", source)], opts)[0]
+
+    captions = write("captions-manual")
+    whisper = write("whisper")
+    assert captions.name == "Talk [dQw4w9WgXcQ].md"
+    assert whisper.name == "Talk [dQw4w9WgXcQ].whisper.md"
+    assert "captions-manual" in captions.read_text(encoding="utf-8")
+    assert write("whisper") == whisper  # running it again replaces its own file

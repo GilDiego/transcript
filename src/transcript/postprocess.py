@@ -7,7 +7,7 @@ the CLI already runs whatever `--post NAME` selects, between fetching and render
 
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 from .models import TranscriptDoc
 
@@ -21,6 +21,7 @@ def apply(doc: TranscriptDoc, names: list[str]) -> TranscriptDoc:
         try:
             fn = POSTPROCESSORS[name]
         except KeyError:
-            raise SystemExit(f"unknown post-processor {name!r}; available: {sorted(POSTPROCESSORS) or 'none'}")
+            available = sorted(POSTPROCESSORS) or "none"
+            raise SystemExit(f"unknown post-processor {name!r}; available: {available}") from None
         doc = fn(doc)
     return doc

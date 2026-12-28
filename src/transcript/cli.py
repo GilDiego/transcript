@@ -16,6 +16,7 @@ from . import postprocess
 from .captions import (
     TranscriptApiCaptions,
     YtDlpCaptions,
+    has_original,
     original_audio_language,
     original_language,
     select_tracks,
@@ -87,7 +88,13 @@ def caption_docs(info: dict, meta: VideoMeta, opts: Options, ydl) -> list[Transc
             if not tracks:
                 log(f"{name}: no captions")
                 continue
-            lang0 = original_language(tracks, meta.language, asr_lang)
+            # On auto-dubbed videos YouTube marks the original audio: that wins, and
+            # captions of a dub are never an acceptable substitute.
+            marked = original_audio_language(info)
+            if marked and not has_original(tracks, marked):
+                log(f"{name}: no captions in the original language ({marked})")
+                continue
+            lang0 = marked or original_language(tracks, meta.language, asr_lang)
             docs = []
             for track in select_tracks(tracks, lang0, opts.langs):
                 extra = {"video_id": meta.video_id, "captions_provider": name}
@@ -127,6 +134,8 @@ def write_docs(docs: list[TranscriptDoc], opts: Options) -> list[Path]:
     for i, doc in enumerate(docs):
         doc = postprocess.apply(doc, opts.post)
         suffix = "" if i == 0 else f".{doc.language}"
+        if doc.source == "whisper":  # never replace the captions file of the same video
+            suffix = ".whisper"
         path = opts.out_dir / safe_filename(doc.meta.title, doc.meta.video_id, suffix)
         path.write_text(render(doc, opts.timestamps), encoding="utf-8", newline="\n")
         print(path.resolve(), flush=True)
@@ -142,7 +151,9 @@ def process_video(video_id: str, opts: Options) -> list[Path]:
         docs = [] if opts.whisper == "force" else caption_docs(info, meta, opts, ydl)
     if not docs:
         if opts.whisper == "never":
-            raise RuntimeError("no captions; Whisper is off by default: run again with --whisper to transcribe the audio locally")
+            raise RuntimeError(
+                "no captions; Whisper is off by default: run again with --whisper to transcribe the audio locally"
+            )
         if opts.langs:
             log("whisper writes the spoken language only; --lang ignored")
         log("transcribing audio locally with Whisper")
@@ -171,18 +182,39 @@ def build_parser() -> argparse.ArgumentParser:
         prog="transcript",
         description="Write the full raw transcript of a YouTube video, playlist or local media file as Markdown.",
     )
-    p.add_argument("inputs", nargs="+", metavar="INPUT", help="YouTube video/playlist URL, video id, or audio/video file")
+    p.add_argument(
+        "inputs", nargs="+", metavar="INPUT", help="YouTube video/playlist URL, video id, or audio/video file"
+    )
     p.add_argument("-o", "--out-dir", default="transcripts", help="output folder (default: ./transcripts)")
-    p.add_argument("-t", "--timestamps", action="store_true", help="prefix paragraphs with [mm:ss] links to that second")
-    p.add_argument("-l", "--lang", action="append", default=[],
-                   help="also write this caption language (repeat or comma-separate), e.g. --lang es")
-    p.add_argument("--captions", choices=PROVIDERS, default="yt-dlp", help="caption library to try first (default: yt-dlp)")
+    p.add_argument(
+        "-t", "--timestamps", action="store_true", help="prefix paragraphs with [mm:ss] links to that second"
+    )
+    p.add_argument(
+        "-l",
+        "--lang",
+        action="append",
+        default=[],
+        help="also write this caption language (repeat or comma-separate), e.g. --lang es",
+    )
+    p.add_argument(
+        "--captions", choices=PROVIDERS, default="yt-dlp", help="caption library to try first (default: yt-dlp)"
+    )
     g = p.add_mutually_exclusive_group()
-    g.add_argument("--whisper", action="store_const", const="auto", dest="whisper_mode",
-                   help="when there are no captions (or for local files), transcribe locally with Whisper; "
-                        "off by default because the model is a ~1.6 GB download")
-    g.add_argument("--whisper-only", action="store_const", const="force", dest="whisper_mode",
-                   help="skip captions and always transcribe with Whisper")
+    g.add_argument(
+        "--whisper",
+        action="store_const",
+        const="auto",
+        dest="whisper_mode",
+        help="when there are no captions (or for local files), transcribe locally with Whisper; "
+        "off by default because the model is a ~1.6 GB download",
+    )
+    g.add_argument(
+        "--whisper-only",
+        action="store_const",
+        const="force",
+        dest="whisper_mode",
+        help="skip captions and always transcribe with Whisper",
+    )
     p.add_argument("--max-videos", type=int, metavar="N", help="only the first N videos of a playlist")
     p.add_argument("--model", default=DEFAULT_MODEL, help=f"faster-whisper model (default: {DEFAULT_MODEL})")
     p.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto", help="Whisper device (default: auto)")
@@ -195,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
     opts = Options(
         out_dir=Path(args.out_dir),
         timestamps=args.timestamps,
-        langs=[l.strip() for item in args.lang for l in item.split(",") if l.strip()],
+        langs=[code.strip() for item in args.lang for code in item.split(",") if code.strip()],
         captions=args.captions,
         whisper=args.whisper_mode or "never",
         model=args.model,
@@ -221,7 +253,12 @@ def main(argv: list[str] | None = None) -> int:
             failures += 1
             continue
         if target.kind == "playlist":
-            ids = playlist_video_ids(target.value, args.max_videos)
+            try:
+                ids = playlist_video_ids(target.value, args.max_videos)
+            except Exception as e:  # private, deleted or offline: go on with the other inputs
+                log(f"error on {target.value}: {type(e).__name__}: {e}")
+                failures += 1
+                continue
             log(f"playlist {target.value}: {len(ids)} videos")
             jobs = [("video", i) for i in ids]
         else:

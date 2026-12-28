@@ -20,8 +20,8 @@ DEFAULT_MODEL = "large-v3-turbo"
 
 INSTALL_HINT = (
     "Whisper is not installed: install transcript with the [whisper] extra, e.g. "
-    "pip install -e \".[whisper]\" (\".[cuda]\" for the GPU on Windows) or "
-    "uvx --from \"transcript[whisper] @ git+https://github.com/GilDiego/transcript\" transcript ..."
+    'pip install -e ".[whisper]" (".[cuda]" for the GPU on Windows) or '
+    'uvx --from "transcript[whisper] @ git+https://github.com/GilDiego/transcript" transcript ...'
 )
 
 
@@ -84,7 +84,9 @@ def load_model(model: str = DEFAULT_MODEL, device: str = "auto"):
     raise RuntimeError(f"could not load Whisper model {model}: {last_err}")
 
 
-def transcribe(path: str, model: str = DEFAULT_MODEL, device: str = "auto", language: str | None = None) -> WhisperResult:
+def transcribe(
+    path: str, model: str = DEFAULT_MODEL, device: str = "auto", language: str | None = None
+) -> WhisperResult:
     wm, dev, ctype = load_model(model, device)
     _log(f"[transcript] whisper {model} on {dev} ({ctype})")
     t0 = time.perf_counter()

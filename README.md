@@ -111,6 +111,7 @@ whisper_device: "cuda"
 ```
 
 File name: `<title> [<video id>].md` (`.<lang>.md` for extra `--lang` files).
+Whisper writes `<title> [<video id>].whisper.md`, so it never replaces a captions file.
 Captions are grouped into paragraphs at sentence ends (~500 characters), long pauses, or 900 characters.
 
 ## Speed (RTX 3070 8 GB, large-v3-turbo, float16)
@@ -145,6 +146,7 @@ src/transcript/
   markdown.py     paragraphs, front matter, file names
   postprocess.py  seam for future passes
 tests/            pytest unit tests (no network)
+scripts/check.py  lint, format check and tests; CI runs it on every PR
 scripts/compare_providers.py   benchmark behind docs/decision.md
 ```
 

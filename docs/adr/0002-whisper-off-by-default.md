@@ -12,7 +12,7 @@ When a video had no captions, the CLI downloaded its audio and transcribed it wi
 
 ## Decision
 
-The user chose Whisper **off by default**. A video with no captions, or a local file, exits with an error that says to run again with `--whisper`. `--whisper` turns the local fallback on; `--whisper-only` (the old `--whisper`) skips captions. `--no-whisper` is gone because it is now the default. On the user's own PC the private skill always passes `--whisper`.
+Whisper is **off by default**. A video with no captions, or a local file, exits with an error that says to run again with `--whisper`. `--whisper` turns the local fallback on; `--whisper-only` (the old `--whisper`) skips captions. `--no-whisper` is gone because it is now the default.
 
 ## Alternatives considered
 
@@ -23,5 +23,3 @@ The user chose Whisper **off by default**. A video with no captions, or a local 
 
 - Scripts or habits that relied on automatic Whisper must add `--whisper`.
 - `--whisper` no longer means «skip captions»: that is `--whisper-only`.
-
-Source: Claude Code, Obsidian thread, 2026-12-19.

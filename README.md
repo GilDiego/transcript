@@ -125,7 +125,7 @@ GPU memory: about 2.1 GB on top of the desktop. Model load and the first downloa
 
 ## Claude Code skill
 
-`skill/transcript/SKILL.md` runs the CLI with `uvx` and returns only the file path (it never reads the
+`skill/transcript/SKILL.md` runs the CLI with `uvx` and gives you the file or its path (it never reads the
 transcript into context unless asked). Install [uv](https://docs.astral.sh/uv/), then copy the
 `skill/transcript` folder into your skills directory (`~/.claude/skills/`).
 

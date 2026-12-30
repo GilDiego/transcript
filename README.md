@@ -153,3 +153,9 @@ scripts/compare_providers.py   benchmark behind docs/decision.md
 ## License
 
 [MIT](LICENSE)
+
+## Documentation
+
+- [docs/PRD.md](docs/PRD.md): features, supported platforms and scope.
+- [docs/plan.md](docs/plan.md): implemented changes and known limitations.
+- [docs/adr/](docs/adr/README.md): architecture decision records.

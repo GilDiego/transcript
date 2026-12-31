@@ -32,18 +32,23 @@ No change is planned.
   program ends with an error.
 - **Language that is not available.** If `--lang` requests a language that the video does not have, the program writes
   only the original. It shows no message and ends without an error.
-- **Unknown original language.** If YouTube gives no information about the language, the program prefers the English
-  captions written by a person.
+- **Original language without captions.** If YouTube marks no original audio track, and the original language is unknown
+  or has no captions, the program writes other captions as the original. Captions written by a person go first, and
+  English is preferred.
+- **Failure of an extra language.** If the download of a `--lang` language fails with both providers, the original
+  captions are not written either.
 - **Generated captions.** They can have no punctuation, so a paragraph can end in the middle of a sentence.
 
 ### Local transcription
 
 - **Speed without a graphics card.** The processor is much slower. The measurements are in the
   [README](../README.md#speed-rtx-3070-8-gb-large-v3-turbo-float16).
-- **Graphics card.** The `[cuda]` extra installs the libraries of Windows. The user installs them on Linux.
+- **Graphics card.** The program finds the libraries of the `[cuda]` extra only on Windows. On Linux, the user makes them
+  available to the system.
 - **One language.** Whisper detects one language for the complete audio. `--lang` has no effect.
-- **Local files with the same name.** The output of a local file has only its name, without the folder. Two files with
-  the same name in different folders write the same output, and the second replaces the first.
+- **Local files with the same name.** The output of a local file has only its name, without the folder and the
+  extension. Two files such as `talk.mp4` and `talk.mp3`, or two with the same name in different folders, write the same
+  output, and the second replaces the first.
 
 ### Command
 

@@ -60,7 +60,7 @@ Acceptance criteria:
 
 - The program selects the captions in the language of the original audio. Captions written by a person have priority
   over generated ones.
-- The program never uses the captions of a dub or a translation as the original
+- If YouTube marks the original audio track, the program never uses captions in another language as the original
   ([ADR 0006](adr/0006-original-audio-language-never-a-dub.md)).
 - If one provider fails or has no captions, the program uses the other
   ([ADR 0008](adr/0008-yt-dlp-for-the-captions.md)).
@@ -73,7 +73,7 @@ As the user, I want the captions in another language too, so that I can compare 
 
 Acceptance criteria:
 
-- `--lang` accepts one or more languages. The original is always written.
+- `--lang` accepts one or more languages. The program also writes the original.
 - Each other language has its own file, with the language in the name.
 - If the text is a translation of YouTube, the file shows its original language.
 
@@ -136,7 +136,7 @@ Implementation: `skill/transcript/SKILL.md` and `write_docs` in `src/transcript/
 
 ## Out of scope
 
-- **Summaries and corrections.** The program writes the text without changes
+- **Summaries and corrections.** The program does not change the words
   ([ADR 0009](adr/0009-raw-text-without-a-language-model.md)).
 - **Other sites.** The program accepts YouTube and local files.
 - **Subtitle formats.** The output is only Markdown.

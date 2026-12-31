@@ -46,7 +46,7 @@ yt-dlp fails with the captions. The program uses it when yt-dlp fails or has no 
 
 ## Consequences
 
-- The text does not depend on the provider.
+- The text of both providers was identical in the measured videos.
 - A failure of one library in the captions does not stop the program.
 - The program depends on two libraries that need frequent updates.
 - The selection of the language is a function that receives the list of either provider, with its own tests.

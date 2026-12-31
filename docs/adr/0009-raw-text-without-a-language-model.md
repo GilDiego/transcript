@@ -13,8 +13,9 @@ can change the words. Punctuation, summaries and topics are useful for some user
 
 ## Decision
 
-- The program writes the text of the captions or of Whisper. It only joins the texts, removes extra spaces and divides
-  them into paragraphs with fixed rules.
+- The program writes the text of the captions or of Whisper. It joins the texts, decodes HTML entities,
+  removes extra spaces, escapes Markdown characters and divides the text into paragraphs with fixed rules. It does not
+  change the words.
 - The main path calls no language model.
 - `src/transcript/postprocess.py` is the only place for a later operation with a model. An operation receives a document
   and returns another one. The hidden option `--post` selects it. No operation exists.

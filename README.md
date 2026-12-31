@@ -111,7 +111,10 @@ whisper_device: "cuda"
 ```
 
 File name: `<title> [<video id>].md` (`.<lang>.md` for extra `--lang` files).
-Whisper writes `<title> [<video id>].whisper.md`, so it never replaces a captions file.
+For YouTube, Whisper writes `<title> [<video id>].whisper.md`, so it never replaces a captions file.
+For local media, the name is `<stem> [<path id>].whisper.md`. The identifier comes from the resolved file path,
+including the extension. Two files named `talk.mp4` in different folders keep separate transcripts. Repeating a
+path updates its transcript. Older transcripts without an identifier stay in place.
 Captions are grouped into paragraphs at sentence ends (~500 characters), long pauses, or 900 characters.
 
 ## Speed (RTX 3070 8 GB, large-v3-turbo, float16)

@@ -18,3 +18,5 @@ Every ADR here is written as public documentation: the project's reasons, withou
 | [0005](0005-mit-license.md) | MIT license for the public repo | Accepted |
 | [0006](0006-original-audio-language-never-a-dub.md) | Write the original audio language, never a dub | Accepted |
 | [0007](0007-whisper-files-have-their-own-name.md) | Whisper transcripts are saved as `.whisper.md` | Accepted |
+| [0008](0008-yt-dlp-for-the-captions.md) | yt-dlp for the captions, with youtube-transcript-api as the second option | Accepted |
+| [0009](0009-raw-text-without-a-language-model.md) | Raw text without a language model | Accepted |

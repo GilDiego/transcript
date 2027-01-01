@@ -64,3 +64,57 @@ def test_whisper_never_overwrites_the_captions_of_the_same_video(tmp_path, capsy
     assert whisper.name == "Talk [dQw4w9WgXcQ].whisper.md"
     assert "captions-manual" in captions.read_text(encoding="utf-8")
     assert write("whisper") == whisper  # running it again replaces its own file
+
+
+def test_same_named_local_media_keep_their_own_transcripts(tmp_path, monkeypatch, capsys):
+    opts = cli.Options(out_dir=tmp_path / "out", whisper="auto")
+
+    def fake_doc(path, meta, opts):
+        return TranscriptDoc(meta, [Segment(0, 1, Path(path).read_text(encoding="utf-8"))], "en", "whisper")
+
+    monkeypatch.setattr(cli, "_whisper_doc", fake_doc)
+    paths = []
+    for name in ("one/talk.mp4", "two/talk.mp4", "two/talk.mp3"):
+        media = tmp_path / name
+        media.parent.mkdir(exist_ok=True)
+        media.write_text(name, encoding="utf-8")
+        (output,) = cli.process_file(str(media), opts)
+        assert output not in paths
+        assert output.name.endswith(".whisper.md")
+        paths.append(output)
+
+    monkeypatch.chdir(tmp_path)
+    media = Path("two/talk.mp4")
+    media.write_text("updated", encoding="utf-8")
+    assert cli.process_file(str(media), opts) == [paths[1]]
+    assert capsys.readouterr().out.splitlines() == [str(p.resolve()) for p in [*paths, paths[1]]]
+    for output, expected in zip(paths, ("one/talk.mp4", "updated", "two/talk.mp3"), strict=True):
+        content = output.read_text(encoding="utf-8")
+        assert expected in content
+        assert str(tmp_path) not in content
+
+
+def test_long_local_names_leave_room_for_the_identifier(tmp_path, monkeypatch):
+    def fake_doc(path, meta, opts):
+        return TranscriptDoc(meta, [Segment(0, 1, "sample")], "en", "whisper")
+
+    monkeypatch.setattr(cli, "_whisper_doc", fake_doc)
+    monkeypatch.chdir(tmp_path)
+    media = Path("語" * 80 + ".mp4")
+    media.touch()
+    (output,) = cli.process_file(str(media), cli.Options(out_dir=Path("out"), whisper="auto"))
+    assert len(output.name.encode("utf-8")) <= 255
+    assert output.name.startswith("語")
+    assert output.name.endswith(".whisper.md")
+
+
+def test_distinct_resolved_paths_keep_their_case(tmp_path, monkeypatch):
+    opts = cli.Options(out_dir=tmp_path, whisper="auto")
+
+    def fake_doc(path, meta, opts):
+        return TranscriptDoc(meta, [Segment(0, 1, "sample")], "en", "whisper")
+
+    monkeypatch.setattr(cli, "_whisper_doc", fake_doc)
+    # Model two different resolved folders even on case-insensitive test systems.
+    monkeypatch.setattr(Path, "resolve", lambda self: self.absolute())
+    assert cli.process_file("One/talk.mp4", opts) != cli.process_file("one/talk.mp4", opts)

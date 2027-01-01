@@ -92,6 +92,8 @@ Acceptance criteria:
   ([ADR 0002](adr/0002-whisper-off-by-default.md)).
 - Without the `[whisper]` extra, the program ends before a download and shows how to install it.
 - The program uses the graphics card if it can. Otherwise, it uses the processor.
+- Local transcripts include an identifier derived from the resolved path, including the extension. Files with the
+  same name in different folders have separate outputs. A repeated run for the same path replaces its own output.
 - The file does not replace the one with the captions of the same video
   ([ADR 0007](adr/0007-whisper-files-have-their-own-name.md)).
 

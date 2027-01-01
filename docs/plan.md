@@ -46,9 +46,8 @@ No change is planned.
 - **Graphics card.** The program finds the libraries of the `[cuda]` extra only on Windows. On Linux, the user makes them
   available to the system.
 - **One language.** Whisper detects one language for the complete audio. `--lang` has no effect.
-- **Local files with the same name.** The output of a local file has only its name, without the folder and the
-  extension. Two files such as `talk.mp4` and `talk.mp3`, or two with the same name in different folders, write the same
-  output, and the second replaces the first.
+- **Moved local files.** Moving or renaming a local file changes its output name. The previous transcript remains
+  in the output folder.
 
 ### Command
 

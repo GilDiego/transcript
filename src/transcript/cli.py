@@ -7,6 +7,8 @@ Writes one Markdown file per video and prints each file path on stdout
 from __future__ import annotations
 
 import argparse
+import hashlib
+import os
 import sys
 import tempfile
 from dataclasses import dataclass, field
@@ -128,7 +130,7 @@ def _whisper_doc(path: str, meta: VideoMeta, opts: Options) -> TranscriptDoc:
     return TranscriptDoc(meta, r.segments, r.language, "whisper", extra)
 
 
-def write_docs(docs: list[TranscriptDoc], opts: Options) -> list[Path]:
+def write_docs(docs: list[TranscriptDoc], opts: Options, *, local_id: str | None = None) -> list[Path]:
     opts.out_dir.mkdir(parents=True, exist_ok=True)
     paths = []
     for i, doc in enumerate(docs):
@@ -136,7 +138,14 @@ def write_docs(docs: list[TranscriptDoc], opts: Options) -> list[Path]:
         suffix = "" if i == 0 else f".{doc.language}"
         if doc.source == "whisper":  # never replace the captions file of the same video
             suffix = ".whisper"
-        path = opts.out_dir / safe_filename(doc.meta.title, doc.meta.video_id, suffix)
+        if local_id:
+            ending = f" [{local_id}]{suffix}.md"
+            # Leave space for the ASCII ending on filesystems with a 255-byte component limit.
+            stem = safe_filename(doc.meta.title).removesuffix(".md")
+            stem = stem.encode("utf-8")[: 255 - len(ending)].decode("utf-8", errors="ignore").rstrip(" .")
+            path = opts.out_dir / (stem + ending)
+        else:
+            path = opts.out_dir / safe_filename(doc.meta.title, doc.meta.video_id, suffix)
         path.write_text(render(doc, opts.timestamps), encoding="utf-8", newline="\n")
         print(path.resolve(), flush=True)
         paths.append(path)
@@ -167,7 +176,10 @@ def process_file(path: str, opts: Options) -> list[Path]:
     log(f"{path} (local file)")
     if opts.whisper == "never":
         raise RuntimeError("local files need Whisper, which is off by default: run again with --whisper")
-    return write_docs([_whisper_doc(path, meta, opts)], opts)
+    # Include the directory and extension in the identity without exposing the path in the output.
+    identity = os.fsencode(Path(path).resolve())
+    local_id = hashlib.blake2b(identity, digest_size=10).hexdigest()
+    return write_docs([_whisper_doc(path, meta, opts)], opts, local_id=local_id)
 
 
 def playlist_video_ids(playlist_id: str, limit: int | None = None) -> list[str]:
